@@ -1,0 +1,103 @@
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional
+
+from cache.cache_manager import CacheManager
+
+app = FastAPI()
+
+cache_manager = CacheManager(3)
+
+
+class CacheItem(BaseModel):
+    key: str
+    value: str
+    ttl: Optional[int] = None
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to CacheFlow!"
+    }
+
+
+@app.get("/cache")
+def get_cache():
+    return cache_manager.get_all()
+
+
+@app.post("/cache")
+def add_to_cache(item: CacheItem):
+
+    cache_manager.put(
+
+        item.key,
+
+        item.value,
+
+        item.ttl
+
+    )
+
+    return {
+
+        "message": "Data stored successfully"
+
+    }
+
+
+@app.get("/cache/state")
+def cache_state():
+    return cache_manager.get_cache_state()
+
+
+@app.get("/stats")
+def stats():
+    return cache_manager.get_stats()
+
+
+@app.get("/cache/{key}")
+def get_item(key: str):
+
+    value = cache_manager.get(key)
+
+    if value is None:
+
+        raise HTTPException(
+
+            status_code=404,
+
+            detail="Key not found"
+
+        )
+
+    return {
+
+        "key": key,
+
+        "value": value
+
+    }
+
+
+@app.delete("/cache/{key}")
+def delete_item(key: str):
+
+    if not cache_manager.exists(key):
+
+        raise HTTPException(
+
+            status_code=404,
+
+            detail="Key not found"
+
+        )
+
+    cache_manager.delete(key)
+
+    return {
+
+        "message": "Key deleted successfully"
+
+    }
