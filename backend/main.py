@@ -9,7 +9,7 @@ app = FastAPI()
 
 cache_manager = CacheManager(3)
 
-cleanup_thread = threading.thread(
+cleanup_thread = threading.Thread(
     target = cache_manager.cleanup_worker,
     daemon = True
 )

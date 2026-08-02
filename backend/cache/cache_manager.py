@@ -1,5 +1,6 @@
 import time
 from cache.node import Node
+import threading
 
 
 class CacheManager:
@@ -7,8 +8,8 @@ class CacheManager:
     def __init__(self, capacity):
 
         self.capacity = capacity
-
         self.cache = {}
+        self.lock = threading.Lock()
 
         self.hits = 0
         self.misses = 0
@@ -75,7 +76,8 @@ class CacheManager:
 
     def cleanup_worker(self):
         while True:
-            self._cleanup_expired()
+            with self.lock:
+                self._cleanup_expired()
             time.sleep(1)
 
     # -------------------------
@@ -84,98 +86,105 @@ class CacheManager:
 
     def put(self, key, value, ttl=None):
 
-        self._cleanup_expired()
+        with self.lock:
+            self._cleanup_expired()
 
-        node = self.cache.get(key)
+            node = self.cache.get(key)
 
-        if node is not None:
+            if node is not None:
+
+                if self._is_expired(node):
+
+                    self._delete_node(node)
+
+                else:
+
+                    node.value = value
+                    node.update_ttl(ttl)
+
+                    self._move_node(node)
+
+                    return
+
+            if len(self.cache) >= self.capacity:
+
+                lru = self.head.next
+
+                self._delete_node(lru)
+
+                self.evictions += 1
+
+            new_node = Node(key, value, ttl)
+
+            self.cache[key] = new_node
+
+            self._add_node(new_node)
+
+
+    def get(self, key):
+
+        with self.lock:
+            node = self.cache.get(key)
+            
+            if node is None:
+            
+                self.misses += 1
+            
+                return None
+            
+            if self._is_expired(node):
+            
+                self._delete_node(node)
+            
+                self.misses += 1
+            
+                return None
+            
+            self.hits += 1
+            
+            self._move_node(node)
+            
+            return node.value
+
+    def delete(self, key):
+        with self.lock:
+
+            node = self.cache.get(key)
+
+            if node is None:
+                return False
+
+            self._delete_node(node)
+
+            return True
+
+    def exists(self, key):
+
+        with self.lock:
+
+            node = self.cache.get(key)
+
+            if node is None:
+                return False
 
             if self._is_expired(node):
 
                 self._delete_node(node)
 
-            else:
+                return False
 
-                node.value = value
-                node.update_ttl(ttl)
-
-                self._move_node(node)
-
-                return
-
-        if len(self.cache) >= self.capacity:
-
-            lru = self.head.next
-
-            self._delete_node(lru)
-
-            self.evictions += 1
-
-        new_node = Node(key, value, ttl)
-
-        self.cache[key] = new_node
-
-        self._add_node(new_node)
-
-    def get(self, key):
-
-        node = self.cache.get(key)
-
-        if node is None:
-
-            self.misses += 1
-
-            return None
-
-        if self._is_expired(node):
-
-            self._delete_node(node)
-
-            self.misses += 1
-
-            return None
-
-        self.hits += 1
-
-        self._move_node(node)
-
-        return node.value
-
-    def delete(self, key):
-
-        node = self.cache.get(key)
-
-        if node is None:
-            return False
-
-        self._delete_node(node)
-
-        return True
-
-    def exists(self, key):
-
-        node = self.cache.get(key)
-
-        if node is None:
-            return False
-
-        if self._is_expired(node):
-
-            self._delete_node(node)
-
-            return False
-
-        return True
+            return True
 
     def get_all(self):
+        with self.lock:
 
-        self._cleanup_expired()
-        result = {}
+            self._cleanup_expired()
+            result = {}
 
-        for key,node in self.cache.items():
-            result[key] = node.value
+            for key,node in self.cache.items():
+                result[key] = node.value
 
-        return result
+            return result
 
 
     # -------------------------
@@ -184,28 +193,29 @@ class CacheManager:
 
     def get_stats(self):
 
-        total = self.hits + self.misses
+        with self.lock:
+            total = self.hits + self.misses
 
-        if total == 0:
-            hit_ratio = 0
-        else:
-            hit_ratio = round((self.hits / total) * 100, 2)
+            if total == 0:
+                hit_ratio = 0
+            else:
+                hit_ratio = round((self.hits / total) * 100, 2)
 
-        return {
+            return {
 
-            "hits": self.hits,
+                "hits": self.hits,
 
-            "misses": self.misses,
+                "misses": self.misses,
 
-            "evictions": self.evictions,
+                "evictions": self.evictions,
 
-            "size": len(self.cache),
+                "size": len(self.cache),
 
-            "capacity": self.capacity,
+                "capacity": self.capacity,
 
-            "hit_ratio": hit_ratio
+                "hit_ratio": hit_ratio
 
-        }
+            }
 
     # -------------------------
     # Visualization
@@ -213,43 +223,46 @@ class CacheManager:
 
     def get_cache_state(self):
 
-        self._cleanup_expired()
+        with self.lock:
 
-        order = []
 
-        current = self.head.next
+            self._cleanup_expired()
 
-        while current != self.tail:
+            order = []
 
-            order.append({
+            current = self.head.next
 
-                "key": current.key,
+            while current != self.tail:
 
-                "value": current.value,
+                order.append({
 
-                "ttl_remaining": self._remaining_ttl(current)
+                    "key": current.key,
 
-            })
+                    "value": current.value,
 
-            current = current.next
+                    "ttl_remaining": self._remaining_ttl(current)
 
-        return {
+                })
 
-            "policy": "LRU",
+                current = current.next
 
-            "capacity": self.capacity,
+            return {
 
-            "size": len(self.cache),
+                "policy": "LRU",
 
-            "hits": self.hits,
+                "capacity": self.capacity,
 
-            "misses": self.misses,
+                "size": len(self.cache),
 
-            "evictions": self.evictions,
+                "hits": self.hits,
 
-            "order": order
+                "misses": self.misses,
 
-        }
+                "evictions": self.evictions,
+
+                "order": order
+
+            }
 
     def _cleanup_expired(self):
         current = self.head.next
