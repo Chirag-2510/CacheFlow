@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Optional
+import threading
 
 from cache.cache_manager import CacheManager
 
@@ -8,6 +9,12 @@ app = FastAPI()
 
 cache_manager = CacheManager(3)
 
+cleanup_thread = threading.thread(
+    target = cache_manager.cleanup_worker,
+    daemon = True
+)
+
+cleanup_thread.start()
 
 class CacheItem(BaseModel):
     key: str

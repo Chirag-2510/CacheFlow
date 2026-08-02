@@ -73,6 +73,11 @@ class CacheManager:
 
         return max(0, remaining)
 
+    def cleanup_worker(self):
+        while True:
+            self._cleanup_expired()
+            time.sleep(1)
+
     # -------------------------
     # Cache Operations
     # -------------------------
