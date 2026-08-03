@@ -1,40 +1,60 @@
+from contextlib import asynccontextmanager
+import threading
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import Optional
-import threading
-
 from cache.cache_manager import CacheManager
 
-app = FastAPI()
+# Create Cache Manager
 
 cache_manager = CacheManager(3)
 
-cleanup_thread = threading.Thread(
-    target = cache_manager.cleanup_worker,
-    daemon = True
-)
+# Run when FastAPI starts
 
-cleanup_thread.start()
+@asynccontextmanager
+
+async def lifespan(app: FastAPI):
+
+    cleanup_thread = threading.Thread(
+
+        target=cache_manager.cleanup_worker,
+
+        daemon=True
+
+    )
+
+    cleanup_thread.start()
+
+    yield
+
+app = FastAPI(lifespan=lifespan)
 
 class CacheItem(BaseModel):
+
     key: str
+
     value: str
+
     ttl: Optional[int] = None
 
-
 @app.get("/")
+
 def home():
+
     return {
+
         "message": "Welcome to CacheFlow!"
+
     }
 
-
 @app.get("/cache")
+
 def get_cache():
+
     return cache_manager.get_all()
 
-
 @app.post("/cache")
+
 def add_to_cache(item: CacheItem):
 
     cache_manager.put(
@@ -49,22 +69,24 @@ def add_to_cache(item: CacheItem):
 
     return {
 
-        "message": "Data stored successfully"
+        "message": "Data stored successfully."
 
     }
 
-
 @app.get("/cache/state")
+
 def cache_state():
+
     return cache_manager.get_cache_state()
 
-
 @app.get("/stats")
+
 def stats():
+
     return cache_manager.get_stats()
 
-
 @app.get("/cache/{key}")
+
 def get_item(key: str):
 
     value = cache_manager.get(key)
@@ -87,8 +109,8 @@ def get_item(key: str):
 
     }
 
-
 @app.delete("/cache/{key}")
+
 def delete_item(key: str):
 
     if not cache_manager.exists(key):
@@ -105,6 +127,6 @@ def delete_item(key: str):
 
     return {
 
-        "message": "Key deleted successfully"
+        "message": "Key deleted successfully."
 
     }
