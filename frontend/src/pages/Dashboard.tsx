@@ -1,5 +1,6 @@
 import Header from "../components/header/Header";
 import Panel from "../components/ui/Panel";
+import CacheCanvas from "../components/CacheCanvas";
 
 export default function Dashboard() {
   return (
@@ -10,7 +11,9 @@ export default function Dashboard() {
           <Header />
         </Panel>
 
-        <Panel title="Cache Canvas" className="col-span-9" />
+        <Panel title="Cache Canvas" className="col-span-9">
+            <CacheCanvas />
+        </Panel>
 
         <Panel title="Node Inspector" className="col-span-3" />
 
