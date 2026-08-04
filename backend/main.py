@@ -79,7 +79,7 @@ def cache_state():
 
     return cache_manager.get_cache_state()
 
-@app.get("/stats")
+@app.get("/cache/stats")
 
 def stats():
 

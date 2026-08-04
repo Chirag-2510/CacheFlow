@@ -2,18 +2,11 @@ type BadgeProps = {
   children: React.ReactNode;
 };
 
-export default function Badge({ children }: BadgeProps) {
+export default function Badge({
+  children,
+}: BadgeProps) {
   return (
-    <span
-      className="
-        rounded-full
-        bg-blue-600/20
-        px-3
-        py-1
-        text-xs
-        text-blue-400
-      "
-    >
+    <span className="rounded-full border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-1 text-xs text-[var(--text-secondary)]">
       {children}
     </span>
   );

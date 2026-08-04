@@ -1,41 +1,26 @@
+import Header from "../components/header/Header";
 import Panel from "../components/ui/Panel";
 
 export default function Dashboard() {
-    return (
-        <main className="h-screen p-6 bg-[var(--bg-primary)]">
-            <div className="grid h-full gap-4 grid-cols-12 grid-rows-[70px_1fr_220px]">
+  return (
+    <main className="h-screen p-5">
+      <div className="grid h-full grid-cols-12 grid-rows-[70px_1fr_220px] gap-4">
 
-                {/* Header */}
-                <Panel className="col-span-12">
-                    Header
-                </Panel>
+        <Panel className="col-span-12">
+          <Header />
+        </Panel>
 
-                {/* Cache Canvas */}
-                <Panel className="col-span-9">
-                    Cache Canvas
-                </Panel>
+        <Panel title="Cache Canvas" className="col-span-9" />
 
-                {/* Inspector */}
-                <Panel className="col-span-3">
-                    Node Inspector
-                </Panel>
+        <Panel title="Node Inspector" className="col-span-3" />
 
-                {/* Operations */}
-                <Panel className="col-span-4">
-                    Operations
-                </Panel>
+        <Panel title="Operations" className="col-span-4" />
 
-                {/* Terminal */}
-                <Panel className="col-span-5">
-                    Cache Terminal
-                </Panel>
+        <Panel title="Cache Terminal" className="col-span-5" />
 
-                {/* Statistics */}
-                <Panel className="col-span-3">
-                    Statistics
-                </Panel>
+        <Panel title="Statistics" className="col-span-3" />
 
-            </div>
-        </main>
-    );
+      </div>
+    </main>
+  );
 }
