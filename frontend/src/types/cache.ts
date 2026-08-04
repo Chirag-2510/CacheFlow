@@ -33,3 +33,17 @@ export interface GetCacheResponse {
   key: string;
   value: string;
 }
+
+export interface TerminalLog {
+    id: number;
+    time: string;
+    operation: string;
+    key: string;
+    message: string;
+}
+
+export interface SelectedNode {
+  key: string;
+  value: string;
+  ttl_remaining: number | null;
+}
