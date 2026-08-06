@@ -5,8 +5,12 @@ import "./styles/globals.css";
 
 import App from "./App";
 
+import { UIEventProvider } from "./context/UIEventContext";
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <UIEventProvider>
+      <App />
+    </UIEventProvider>
   </React.StrictMode>
 );

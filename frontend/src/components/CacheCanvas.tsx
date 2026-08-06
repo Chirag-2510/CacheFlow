@@ -1,12 +1,12 @@
+import { AnimatePresence, motion } from "framer-motion";
+
 import CacheNode from "./CacheNode";
 
 import type { CacheNode as CacheNodeType } from "../types/cache";
 
 type CacheCanvasProps = {
   nodes: CacheNodeType[];
-
   onSelect: (node: CacheNodeType) => void;
-
   selectedKey?: string;
 };
 
@@ -16,71 +16,92 @@ export default function CacheCanvas({
   selectedKey,
 }: CacheCanvasProps) {
   return (
-    <div className="canvas-grid flex h-full flex-col rounded-lg">
+    <div className="relative h-full">
 
-      <div className="mb-8 flex justify-between text-xs uppercase tracking-wider text-[var(--text-secondary)]">
-        <span>HEAD (LRU)</span>
-        <span>TAIL (MRU)</span>
+      {/* Header */}
+
+      <div className="mb-6 flex justify-between text-xs font-semibold uppercase tracking-[0.3em] text-[var(--text-secondary)]">
+
+        <span>LRU</span>
+
+        <span>MRU</span>
+
       </div>
 
-      <div className="flex flex-1 items-center justify-center gap-6">
+      {/* Scrollable Canvas */}
 
-        {nodes.length === 0 ? (
+      <div className="relative h-[320px] overflow-x-auto overflow-y-hidden">
 
-          <div className="text-center text-[var(--text-secondary)]">
+        {/* Linked List Backbone */}
 
-            <p className="text-lg">
-              Cache is empty
-            </p>
+        <div className="absolute left-0 right-0 top-1/2 h-[2px] -translate-y-1/2 bg-[var(--border)]" />
 
-            <p className="mt-2 text-sm">
-              Add an entry to see the linked list.
-            </p>
+        {/* Nodes */}
 
-          </div>
+        <motion.div
+          layout
+          className="relative flex min-w-max items-center gap-20 px-20 py-10"
+        >
 
-        ) : (
+          {nodes.length === 0 ? (
 
-          nodes.map((node, index) => (
+            <div className="w-full text-center text-[var(--text-secondary)]">
 
-            <div
-              key={node.key}
-              className="flex items-center gap-6"
-            >
+              <p className="text-lg">
+                Cache is empty
+              </p>
 
-              <CacheNode
-                keyName={node.key}
-                value={node.value}
-                ttl={
-                  node.ttl_remaining === null
-                    ? "∞"
-                    : `${node.ttl_remaining}s`
-                }
-                selected={selectedKey === node.key}
-                onClick={() => onSelect(node)}
-              />
-
-              {index !== nodes.length - 1 && (
-
-                <div className="flex items-center">
-
-                  <div className="h-px w-10 bg-[var(--border)]" />
-
-                  <span className="mx-2 text-[var(--text-secondary)]">
-                    ⇄
-                  </span>
-
-                  <div className="h-px w-10 bg-[var(--border)]" />
-
-                </div>
-
-              )}
+              <p className="mt-2 text-sm">
+                Add an entry to begin visualization.
+              </p>
 
             </div>
 
-          ))
+          ) : (
 
-        )}
+            <AnimatePresence mode="popLayout">
+
+              {nodes.map((node) => (
+
+                <motion.div
+                  layout
+                  key={node.key}
+                  transition={{
+                    layout: {
+                      duration: 0.6,
+                      type: "spring",
+                      stiffness: 180,
+                      damping: 18,
+                    },
+                  }}
+                  className="relative flex flex-col items-center"
+                >
+
+                  {/* Vertical Connector */}
+
+                  <div className="mb-5 h-8 w-[2px] bg-[var(--border)]" />
+
+                  <CacheNode
+                    keyName={node.key}
+                    value={node.value}
+                    ttl={
+                      node.ttl_remaining === null
+                        ? "∞"
+                        : `${node.ttl_remaining}s`
+                    }
+                    selected={selectedKey === node.key}
+                    onClick={() => onSelect(node)}
+                  />
+
+                </motion.div>
+
+              ))}
+
+            </AnimatePresence>
+
+          )}
+
+        </motion.div>
 
       </div>
 

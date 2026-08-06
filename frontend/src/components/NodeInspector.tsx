@@ -1,7 +1,7 @@
-import type { CacheNode } from "../types/cache";
+import type { SelectedNode } from "../types/cache";
 
 type NodeInspectorProps = {
-  node: CacheNode | null;
+  node: SelectedNode | null;
 };
 
 export default function NodeInspector({
@@ -9,14 +9,14 @@ export default function NodeInspector({
 }: NodeInspectorProps) {
   if (!node) {
     return (
-      <div className="flex h-full items-center justify-center text-center text-[var(--text-secondary)]">
+      <div className="flex h-full items-center justify-center text-center">
         <div>
-          <p className="text-lg font-medium">
+          <p className="text-lg font-semibold">
             No Node Selected
           </p>
 
-          <p className="mt-2 text-sm">
-            Click a cache node to inspect it.
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            Click any cache node to inspect it.
           </p>
         </div>
       </div>
@@ -25,49 +25,46 @@ export default function NodeInspector({
 
   return (
     <div className="space-y-6">
+      <InfoRow
+        label="Key"
+        value={node.key}
+      />
 
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[var(--text-secondary)]">
-          Key
-        </p>
+      <InfoRow
+        label="Value"
+        value={node.value}
+      />
 
-        <p className="mt-1 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2 font-semibold">
-          {node.key}
-        </p>
-      </div>
+      <InfoRow
+        label="TTL"
+        value={
+          node.ttl_remaining === null
+            ? "∞"
+            : `${node.ttl_remaining}s`
+        }
+      />
+    </div>
+  );
+}
 
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[var(--text-secondary)]">
-          Value
-        </p>
+type InfoRowProps = {
+  label: string;
+  value: string;
+};
 
-        <p className="mt-1 break-all rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2">
-          {node.value}
-        </p>
-      </div>
+function InfoRow({
+  label,
+  value,
+}: InfoRowProps) {
+  return (
+    <div>
+      <p className="text-xs uppercase tracking-widest text-[var(--text-secondary)]">
+        {label}
+      </p>
 
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[var(--text-secondary)]">
-          TTL
-        </p>
-
-        <p className="mt-1 rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2">
-          {node.ttl_remaining === null
-            ? "∞ (No Expiration)"
-            : `${node.ttl_remaining} seconds`}
-        </p>
-      </div>
-
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[var(--text-secondary)]">
-          Status
-        </p>
-
-        <div className="mt-1 inline-flex rounded-full bg-green-500/15 px-3 py-1 text-sm font-medium text-green-400">
-          Selected
-        </div>
-      </div>
-
+      <p className="mt-1 break-all text-lg font-semibold">
+        {value}
+      </p>
     </div>
   );
 }

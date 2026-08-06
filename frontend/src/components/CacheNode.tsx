@@ -1,3 +1,5 @@
+import { motion } from "framer-motion";
+
 type CacheNodeProps = {
   keyName: string;
   value: string;
@@ -16,7 +18,35 @@ export default function CacheNode({
   onClick,
 }: CacheNodeProps) {
   return (
-    <div
+    <motion.div
+      layout
+      layoutId={keyName}
+      initial={{
+        opacity: 0,
+        scale: 0.8,
+        y: 20,
+      }}
+      animate={{
+        opacity: 1,
+        y: 0,
+        scale: selected ? [1, 1.08, 1] : 1,
+      }}
+      exit={{
+        opacity: 0,
+        scale: 0.8,
+        y: -20,
+      }}
+      transition={{
+        layout: {
+          duration: 0.6,
+          type: "spring",
+          stiffness: 180,
+          damping: 18,
+        },
+        scale: {
+          duration: 0.4,
+        },
+      }}
       onClick={onClick}
       className={`
         w-56
@@ -25,22 +55,18 @@ export default function CacheNode({
         rounded-xl
         border
         bg-[var(--bg-primary)]
-        transition-all
-        duration-300
-        hover:-translate-y-1
-        hover:shadow-xl
+        transition-colors
 
         ${
           selected
-            ? "border-blue-500 shadow-[0_0_25px_rgba(59,130,246,0.45)] scale-105"
-            : "border-[var(--border)] hover:border-[var(--accent)]"
+            ? "border-blue-500 shadow-[0_0_25px_rgba(59,130,246,0.45)]"
+            : "border-[var(--border)] hover:border-blue-500"
         }
       `}
     >
       {/* Header */}
 
       <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
-
         <span className="font-semibold">
           {keyName}
         </span>
@@ -48,13 +74,11 @@ export default function CacheNode({
         <span className="text-xs uppercase text-[var(--text-secondary)]">
           KEY
         </span>
-
       </div>
 
       {/* Value */}
 
       <div className="px-4 py-4">
-
         <p className="text-xs uppercase tracking-widest text-[var(--text-secondary)]">
           Value
         </p>
@@ -62,13 +86,11 @@ export default function CacheNode({
         <p className="mt-2 break-all">
           {value}
         </p>
-
       </div>
 
       {/* Footer */}
 
       <div className="flex justify-between border-t border-[var(--border)] px-4 py-3">
-
         <span className="text-xs text-[var(--text-secondary)]">
           TTL
         </span>
@@ -76,8 +98,7 @@ export default function CacheNode({
         <span className="text-xs font-semibold">
           {ttl}
         </span>
-
       </div>
-    </div>
+    </motion.div>
   );
 }

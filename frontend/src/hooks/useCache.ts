@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { CacheEvent } from "../types/events";
 
 import type {
   CacheState,
@@ -23,6 +24,8 @@ export function useCache() {
   const [loading, setLoading] = useState(true);
 
   const [error, setError] = useState("");
+
+  const [lastEvent, setLastEvent] = useState<CacheEvent | null>(null);
 
   async function refresh() {
     try {
@@ -76,63 +79,72 @@ export function useCache() {
     setSelectedNode(node);
   }
 
-  async function put(
-    key: string,
-    value: string,
-    ttl?: number
-  ) {
-    try {
-      await putCache({
-        key,
-        value,
-        ttl,
-      });
+ async function put(
+  key: string,
+  value: string,
+  ttl?: number
+) {
+  await putCache({
+    key,
+    value,
+    ttl,
+  });
 
-      addLog("PUT", key, "Stored successfully");
+  addLog(
+    "PUT",
+    key,
+    "Inserted successfully."
+  );
 
-      await refresh();
-    } catch (err) {
-      console.error(err);
+  setLastEvent({
+    id: Date.now(),
+    operation: "PUT",
+    key,
+    timestamp: Date.now(),
+  });
 
-      addLog("PUT", key, "Failed");
-
-      throw err;
-    }
-  }
+  await refresh();
+}
 
   async function get(key: string) {
-    try {
-      const data = await getCache(key);
+  const data = await getCache(key);
 
-      addLog("GET", key, "HIT");
+  addLog(
+    "GET",
+    key,
+    "Cache hit."
+  );
 
-      await refresh();
+  setLastEvent({
+    id: Date.now(),
+    operation: "GET",
+    key,
+    timestamp: Date.now(),
+  });
 
-      return data;
-    } catch (err) {
-      console.error(err);
+  await refresh();
 
-      addLog("GET", key, "MISS");
-
-      throw err;
-    }
-  }
+  return data;
+}
 
   async function remove(key: string) {
-    try {
-      await deleteCache(key);
+  await deleteCache(key);
 
-      addLog("DELETE", key, "Deleted");
+  addLog(
+    "DELETE",
+    key,
+    "Removed successfully."
+  );
 
-      await refresh();
-    } catch (err) {
-      console.error(err);
+  setLastEvent({
+    id: Date.now(),
+    operation: "DELETE",
+    key,
+    timestamp: Date.now(),
+  });
 
-      addLog("DELETE", key, "Key not found");
-
-      throw err;
-    }
-  }
+  await refresh();
+}
 
   function clearLogs() {
     setLogs([]);
@@ -148,6 +160,8 @@ export function useCache() {
     loading,
 
     error,
+
+    lastEvent,
 
     refresh,
 

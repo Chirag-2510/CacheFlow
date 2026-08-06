@@ -7,49 +7,64 @@ type CacheTerminalProps = {
 export default function CacheTerminal({
   logs,
 }: CacheTerminalProps) {
-
   if (logs.length === 0) {
-
     return (
-      <div className="font-mono text-sm text-green-400">
-        Waiting for cache operations...
+      <div className="flex h-full items-center justify-center text-center font-mono">
+        <div>
+          <p className="text-lg text-white">
+            Waiting for cache operations...
+          </p>
+
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
+            Perform PUT, GET or DELETE to generate logs.
+          </p>
+        </div>
       </div>
     );
-
   }
 
   return (
+    <div className="h-full space-y-3 overflow-y-auto pr-2 font-mono">
 
-    <div className="space-y-2 overflow-y-auto font-mono text-sm">
-
-      {logs.map((log) => (
+      {[...logs].reverse().map((log) => (
 
         <div
           key={log.id}
-          className="flex gap-3"
+          className="rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] p-4 transition hover:border-blue-500"
         >
 
-          <span className="text-gray-500">
-            {log.time}
-          </span>
+          <div className="mb-3 flex items-center justify-between">
 
-          <span className="w-16 text-blue-400">
-            {log.operation}
-          </span>
+            <span className="text-xs text-[var(--text-secondary)]">
+              {log.time}
+            </span>
 
-          <span className="w-24 text-yellow-400">
+            <span
+              className={`rounded-full px-2 py-1 text-xs font-semibold ${
+                log.operation === "PUT"
+                  ? "bg-green-500/20 text-green-400"
+                  : log.operation === "GET"
+                  ? "bg-blue-500/20 text-blue-400"
+                  : "bg-red-500/20 text-red-400"
+              }`}
+            >
+              {log.operation}
+            </span>
+
+          </div>
+
+          <p className="font-semibold text-white">
             {log.key}
-          </span>
+          </p>
 
-          <span className="text-green-400">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             {log.message}
-          </span>
+          </p>
 
         </div>
 
       ))}
 
     </div>
-
   );
 }
